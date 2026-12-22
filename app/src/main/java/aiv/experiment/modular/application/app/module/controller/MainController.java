@@ -1,10 +1,15 @@
 package aiv.experiment.modular.application.app.module.controller;
 
 import aiv.experiment.modular.application.app.module.EntryPoint;
+import aiv.experiment.modular.application.utils.module.DateUtils;
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
@@ -20,6 +25,7 @@ import java.util.ResourceBundle;
 @Slf4j
 public class MainController {
     private final Stage stage;
+    private Timeline clockTimeline;
 
     @FXML
     private Menu fileMenu;
@@ -46,6 +52,9 @@ public class MainController {
     private Label statusLabel;
 
     @FXML
+    private Label dateLabel;
+
+    @FXML
     private ResourceBundle resources;
 
     public MainController(Stage stage) {
@@ -61,17 +70,36 @@ public class MainController {
             enLangItem.setSelected(true);
         }
         statusLabel.setText(resources.getString("status.ready"));
+        startClock();
+    }
+
+    private void startClock() {
+        dateLabel.setText(DateUtils.getCurrentFormattedDate());
+
+        clockTimeline = new Timeline(
+            new KeyFrame(Duration.seconds(1), _ -> dateLabel.setText(DateUtils.getCurrentFormattedDate()))
+        );
+        clockTimeline.setCycleCount(Animation.INDEFINITE);
+        clockTimeline.play();
+    }
+
+    private void stopClock() {
+        if (clockTimeline != null) {
+            clockTimeline.stop();
+        }
     }
 
     @FXML
     private void onSwitchToRussian() throws IOException {
         log.info("Переключение языка на русский");
+        stopClock();
         EntryPoint.loadView(stage, Locale.of("ru"));
     }
 
     @FXML
     private void onSwitchToEnglish() throws IOException {
         log.info("Переключение языка на английский");
+        stopClock();
         EntryPoint.loadView(stage, Locale.of("en"));
     }
 
@@ -86,7 +114,7 @@ public class MainController {
 
     @FXML
     private void onExit() {
-        log.info("Приложение ModularApp завершает работу");
+        stopClock();
         Platform.exit();
     }
 }

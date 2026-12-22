@@ -34,3 +34,9 @@
   -fx-font-size: 12px;
   -fx-text-fill: #495057;
 }
+
+.clock-label {
+  -fx-font-family: "Consolas", "JetBrains Mono", monospace;
+  -fx-font-size: 12px;
+  -fx-text-fill: #495057;
+}

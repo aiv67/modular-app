@@ -1,5 +1,6 @@
 package aiv.experiment.modular.application.app.module;
 
+import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
@@ -9,10 +10,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
 import org.testfx.framework.junit5.ApplicationExtension;
 import org.testfx.framework.junit5.Start;
+import org.testfx.util.WaitForAsyncUtils;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.concurrent.TimeUnit;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.testfx.api.FxAssert.verifyThat;
 import static org.testfx.matcher.control.LabeledMatchers.hasText;
 
@@ -34,10 +39,26 @@ class EntryPointTest {
     }
 
     @Test
-    void shouldStartWithRussianLocaleByDefault() {
+    void shouldStartWithRussianLocaleByDefault(FxRobot robot) {
         assertEquals("ModularApp", stage.getTitle());
         verifyThat(".placeholder-label", hasText("Рабочая область"));
         verifyThat("#statusLabel", hasText("Готово"));
+
+        Label dateLabel = robot.lookup("#dateLabel").queryAs(Label.class);
+        assertFalse(dateLabel.getText().isBlank(), "Метка даты в строке состояния не должна быть пустой");
+        assertDoesNotThrow(() -> LocalDateTime.parse(dateLabel.getText(), DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")));
+    }
+
+    @Test
+    void shouldUpdateClockDynamically(FxRobot robot) {
+        Label dateLabel = robot.lookup("#dateLabel").queryAs(Label.class);
+        String initialTime = dateLabel.getText();
+
+        // Ждём 1.1 секунды, чтобы гарантированно прошёл хотя бы один тик Timeline (1 сек)
+        WaitForAsyncUtils.sleep(1100, TimeUnit.MILLISECONDS);
+
+        String updatedTime = dateLabel.getText();
+        assertNotEquals(initialTime, updatedTime, "Время в строке состояния должно обновляться каждую секунду");
     }
 
     @Test

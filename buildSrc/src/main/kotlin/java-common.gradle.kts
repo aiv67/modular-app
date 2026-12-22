@@ -31,6 +31,12 @@ if (name != "logging") {
     }
 }
 
+if (name != "logging" && name != "utils") {
+    dependencies {
+        implementation(project(":utils"))
+    }
+}
+
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("logback.configurationFile", testLogbackConfig.asFile.absolutePath)
