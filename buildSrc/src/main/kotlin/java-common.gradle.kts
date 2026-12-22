@@ -3,6 +3,8 @@ plugins {
 }
 
 val libs = versionCatalogs.named("libs")
+val testLogbackConfig = rootProject.project(":logging").layout.projectDirectory
+    .file("src/test/resources/logback-test.xml")
 
 java {
     modularity.inferModulePath.set(true)
@@ -27,4 +29,9 @@ if (name != "logging") {
     dependencies {
         implementation(project(":logging"))
     }
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    systemProperty("logback.configurationFile", testLogbackConfig.asFile.absolutePath)
 }

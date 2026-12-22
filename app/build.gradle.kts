@@ -35,9 +35,6 @@ tasks.named<JavaExec>("run") {
 // --- Зависимости ---
 
 dependencies {
-    // Основные зависимости модуля
-    // implementation(project(":logging"))
-
     // Тестовые зависимости
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
@@ -52,11 +49,6 @@ dependencies {
 // --- Задачи тестирования ---
 
 tasks.test {
-    useJUnitPlatform()
-
-    systemProperty("logback.configurationFile", logbackConfigFile.asFile.absolutePath)
-    systemProperty("app.logs.dir", devLogsDir.asFile.absolutePath)
-
     // Включаем невидимый (headless) режим для TestFX
     systemProperty("java.awt.headless", "true")
     systemProperty("testfx.robot", "glass")
@@ -65,12 +57,7 @@ tasks.test {
     systemProperty("prism.text", "t2k")
 
     jvmArgs(
-        "--add-opens", "javafx.graphics/com.sun.javafx.application=ALL-UNNAMED",
-        "--add-opens", "javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
-        "--add-exports", "javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
-        "--add-exports", "javafx.graphics/com.sun.javafx.tk=ALL-UNNAMED",
-        "--add-opens", "$appModule/com.example.app=ALL-UNNAMED",
-        "--add-opens", "$appModule/com.example.app.controller=ALL-UNNAMED"
+        "--enable-native-access=ALL-UNNAMED"
     )
 }
 
@@ -110,6 +97,7 @@ val copyConfig: TaskProvider<Copy> = tasks.register<Copy>("copyConfig") {
 val packageExe: TaskProvider<Exec> = tasks.register<Exec>("packageExe") {
     group = "distribution"
     description = "Упаковывает модульное приложение в образ исполняемого файла с помощью jpackage."
+
     dependsOn(prepareModules)
     finalizedBy(copyConfig)
 
