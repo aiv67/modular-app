@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.RadioMenuItem?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+
+<BorderPane prefHeight="600.0" prefWidth="900.0"
+            stylesheets="@../css/styles.css"
+            xmlns="http://javafx.com"
+            xmlns:fx="http://javafx.com"
+            fx:controller="aiv.experiment.modular.application.app.module.controller.MainController">
+
+    <top>
+        <MenuBar>
+            <Menu text="%menu.file">
+                <MenuItem text="%menu.file.exit" onAction="#onExit"/>
+            </Menu>
+            <Menu text="%menu.language">
+                <fx:define>
+                    <ToggleGroup fx:id="languageGroup"/>
+                </fx:define>
+                <RadioMenuItem fx:id="ruLangItem" text="%menu.language.ru"
+                               toggleGroup="$languageGroup" onAction="#onSwitchToRussian"/>
+                <RadioMenuItem fx:id="enLangItem" text="%menu.language.en"
+                               toggleGroup="$languageGroup" onAction="#onSwitchToEnglish"/>
+            </Menu>
+            <Menu text="%menu.help">
+                <MenuItem text="%menu.help.about" onAction="#onAbout"/>
+            </Menu>
+        </MenuBar>
+    </top>
+
+    <center>
+        <StackPane styleClass="workspace">
+            <BorderPane.margin>
+                <Insets bottom="12.0" left="12.0" right="12.0" top="12.0"/>
+            </BorderPane.margin>
+            <Label text="%workspace.placeholder" styleClass="placeholder-label"/>
+        </StackPane>
+    </center>
+
+    <bottom>
+        <HBox alignment="CENTER_LEFT" styleClass="status-bar">
+            <Label fx:id="statusLabel" text="%status.ready" styleClass="status-label"/>
+        </HBox>
+    </bottom>
+</BorderPane>

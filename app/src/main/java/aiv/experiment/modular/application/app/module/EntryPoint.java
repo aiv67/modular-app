@@ -1,10 +1,17 @@
 package aiv.experiment.modular.application.app.module;
 
+import aiv.experiment.modular.application.app.module.controller.MainController;
 import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
+import java.io.IOException;
+import java.net.URL;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.ResourceBundle;
 
 /**
  * Точка входа.
@@ -13,13 +20,43 @@ import javafx.stage.Stage;
  * @since 22.12.2026
  */
 public class EntryPoint extends Application {
-    @Override
-    public void start(Stage stage) {
-        Label label = new Label("JavaFX 25 + Java 25 работает!");
-        Scene scene = new Scene(new StackPane(label), 640, 480);
+    private static final String BUNDLE_BASE_NAME = "aiv.experiment.modular.application.app.module.strings.messages";
 
-        stage.setTitle("ModularApp");
-        stage.setScene(scene);
+    @Override
+    public void start(Stage stage) throws IOException {
+        loadView(stage, Locale.of("ru"));
         stage.show();
+    }
+
+    public static void loadView(Stage stage, Locale locale) throws IOException {
+        Locale.setDefault(locale);
+        ResourceBundle bundle = ResourceBundle.getBundle(BUNDLE_BASE_NAME, locale);
+
+        URL fxmlUrl = Objects.requireNonNull(
+            EntryPoint.class.getResource("fxml/main-view.fxml"),
+            "Не найден файл fxml/main-view.fxml"
+        );
+
+        FXMLLoader loader = new FXMLLoader(fxmlUrl, bundle);
+        loader.setControllerFactory(param -> {
+            if (param == MainController.class) {
+                return new MainController(stage);
+            }
+
+            try {
+                return param.getDeclaredConstructor().newInstance();
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+        });
+
+        Parent root = loader.load();
+
+        stage.setTitle(bundle.getString("app.title"));
+        if (stage.getScene() == null) {
+            stage.setScene(new Scene(root));
+        } else {
+            stage.getScene().setRoot(root);
+        }
     }
 }

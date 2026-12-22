@@ -7,6 +7,7 @@ module aiv.experiment.modular.application.app.module {
     // requires com.example.logging;
 
     // Разрешаем JavaFX запускать app и загружать FXML-контроллеры
-    opens aiv.experiment.modular.application.app.module to javafx.graphics, javafx.fxml;
-    exports aiv.experiment.modular.application.app.module;
+    exports aiv.experiment.modular.application.app.module to javafx.graphics;
+    opens aiv.experiment.modular.application.app.module to javafx.fxml;
+    opens aiv.experiment.modular.application.app.module.controller to javafx.fxml;
 }
