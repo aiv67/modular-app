@@ -1,19 +1,27 @@
 [versions]
+# Java & JavaFX
 #noinspection UnusedVersionCatalogEntry
 java = "25"
 javafx-plugin = "0.1.0"
 javafx-sdk = "25.0.2"
-lombok = "1.18.48"
-junit = "6.0.0"
 
+# Main dependencies
+lombok = "1.18.48"
+
+# Testing
+junit = "6.0.0"
+testfx = "4.0.18"
+hamcrest = "3.0"
+monocle = "21.0.2"
 
 [libraries]
 
+# Main dependencies
 [libraries.lombok]
-group = "org.projectlombok"
-name = "lombok"
+module = "org.projectlombok:lombok"
 version.ref = "lombok"
 
+# Testing
 [libraries.junit-bom]
 module = "org.junit:junit-bom"
 version.ref = "junit"
@@ -24,9 +32,25 @@ module = "org.junit.jupiter:junit-jupiter"
 [libraries.junit-platform-launcher]
 module = "org.junit.platform:junit-platform-launcher"
 
+[libraries.testfx-core]
+module = "org.testfx:testfx-core"
+version.ref = "testfx"
+
+[libraries.testfx-junit5]
+module = "org.testfx:testfx-junit5"
+version.ref = "testfx"
+
+[libraries.hamcrest]
+module = "org.hamcrest:hamcrest"
+version.ref = "hamcrest"
+
+[libraries.monocle]
+module = "org.testfx:openjfx-monocle"
+version.ref = "monocle"
 
 [plugins]
 
+# Java & JavaFX
 [plugins.javafx]
 id = "org.openjfx.javafxplugin"
 version.ref = "javafx-plugin"

@@ -19,10 +19,10 @@
 
     <top>
         <MenuBar>
-            <Menu text="%menu.file">
-                <MenuItem text="%menu.file.exit" onAction="#onExit"/>
+            <Menu fx:id="fileMenu" text="%menu.file">
+                <MenuItem fx:id="exitItem" text="%menu.file.exit" onAction="#onExit"/>
             </Menu>
-            <Menu text="%menu.language">
+            <Menu fx:id="languageMenu" text="%menu.language">
                 <fx:define>
                     <ToggleGroup fx:id="languageGroup"/>
                 </fx:define>
@@ -31,8 +31,8 @@
                 <RadioMenuItem fx:id="enLangItem" text="%menu.language.en"
                                toggleGroup="$languageGroup" onAction="#onSwitchToEnglish"/>
             </Menu>
-            <Menu text="%menu.help">
-                <MenuItem text="%menu.help.about" onAction="#onAbout"/>
+            <Menu fx:id="helpMenu" text="%menu.help">
+                <MenuItem fx:id="aboutItem" text="%menu.help.about" onAction="#onAbout"/>
             </Menu>
         </MenuBar>
     </top>

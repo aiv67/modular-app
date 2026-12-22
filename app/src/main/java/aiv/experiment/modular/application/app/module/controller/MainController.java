@@ -3,9 +3,7 @@ package aiv.experiment.modular.application.app.module.controller;
 import aiv.experiment.modular.application.app.module.EntryPoint;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Label;
-import javafx.scene.control.RadioMenuItem;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -22,10 +20,25 @@ public class MainController {
     private final Stage stage;
 
     @FXML
+    private Menu fileMenu;
+
+    @FXML
+    private MenuItem exitItem;
+
+    @FXML
+    private Menu languageMenu;
+
+    @FXML
     private RadioMenuItem ruLangItem;
 
     @FXML
     private RadioMenuItem enLangItem;
+
+    @FXML
+    private Menu helpMenu;
+
+    @FXML
+    private MenuItem aboutItem;
 
     @FXML
     private Label statusLabel;
@@ -45,6 +58,7 @@ public class MainController {
         } else {
             enLangItem.setSelected(true);
         }
+        statusLabel.setText(resources.getString("status.ready"));
     }
 
     @FXML
@@ -60,7 +74,7 @@ public class MainController {
     @FXML
     private void onAbout() {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(resources.getString("menu.help.about"));
+        alert.setTitle(aboutItem.getText());
         alert.setHeaderText(resources.getString("app.title"));
         alert.setContentText("Java 25 + JavaFX 25");
         alert.showAndWait();

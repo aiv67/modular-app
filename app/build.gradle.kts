@@ -4,17 +4,60 @@ plugins {
     alias(libs.plugins.javafx)
 }
 
+// --- Общие настройки модуля и приложения ---
+
+val appModule = "aiv.experiment.modular.application.app.module"
+
 javafx {
     version = libs.versions.javafx.sdk.get()
     modules = listOf("javafx.controls", "javafx.fxml")
 }
 
-val appModule = "aiv.experiment.modular.application.app.module"
-
 application {
     mainModule.set(appModule)
     mainClass.set("$appModule.EntryPoint")
 }
+
+// --- Зависимости ---
+
+dependencies {
+    // Основные зависимости модуля
+    // implementation(project(":logging"))
+
+    // Тестовые зависимости
+    testImplementation(platform(libs.junit.bom))
+    testImplementation(libs.junit.jupiter)
+    testImplementation(libs.testfx.core)
+    testImplementation(libs.testfx.junit5)
+    testImplementation(libs.hamcrest)
+    testImplementation(libs.monocle)
+
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+// --- Задачи тестирования ---
+
+tasks.test {
+    useJUnitPlatform()
+
+    // Включаем невидимый (headless) режим для TestFX
+    systemProperty("java.awt.headless", "true")
+    systemProperty("testfx.robot", "glass")
+    systemProperty("testfx.headless", "true")
+    systemProperty("prism.order", "sw")
+    systemProperty("prism.text", "t2k")
+
+    jvmArgs(
+        "--add-opens", "javafx.graphics/com.sun.javafx.application=ALL-UNNAMED",
+        "--add-opens", "javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
+        "--add-exports", "javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
+        "--add-exports", "javafx.graphics/com.sun.javafx.tk=ALL-UNNAMED",
+        "--add-opens", "$appModule/com.example.app=ALL-UNNAMED",
+        "--add-opens", "$appModule/com.example.app.controller=ALL-UNNAMED"
+    )
+}
+
+// --- Задачи сборки и упаковки релиза ---
 
 tasks.jar {
     exclude("logback.xml")
@@ -25,6 +68,7 @@ val prepareModules = tasks.register<Copy>("prepareModules") {
     description = "Собирает JAR-файл приложения и все зависимости в папку build/modules."
 
     dependsOn(tasks.jar)
+
     val modulesDir = layout.buildDirectory.dir("modules")
 
     doFirst {
@@ -71,6 +115,7 @@ val copyConfig = tasks.register<Copy>("copyConfig") {
     description = "Копирует файл конфигурации logback.xml в директорию собранного приложения."
 
     dependsOn(packageExe)
+
     from("src/main/resources/logback.xml")
     into(layout.buildDirectory.dir("dist/ModularApp/config"))
 }
