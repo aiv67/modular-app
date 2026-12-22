@@ -1,10 +1,9 @@
 package aiv.experiment.modular.application.app.module;
 
-import javafx.scene.control.Label;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuBar;
-import javafx.scene.control.MenuItem;
+import javafx.application.Platform;
+import javafx.scene.control.*;
 import javafx.stage.Stage;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testfx.api.FxRobot;
@@ -36,6 +35,13 @@ class EntryPointTest {
     void start(Stage stage) throws IOException {
         this.stage = stage;
         new EntryPoint().start(stage);
+    }
+
+    @AfterEach
+    void tearDown() {
+        if (stage != null) {
+            stage.setOnCloseRequest(null);
+        }
     }
 
     @Test
@@ -77,6 +83,26 @@ class EntryPointTest {
         verifyThat("#statusLabel", hasText("Готово"));
     }
 
+    @Test
+    void shouldShowExitConfirmationAndCancelClosing(FxRobot robot) {
+        // Запускаем открытие диалога асинхронно, не блокируя поток теста
+        Platform.runLater(() -> findMenuItem(robot, "exitItem").fire());
+
+        // Ждём появления диалогового окна
+        WaitForAsyncUtils.waitForFxEvents();
+
+        DialogPane dialogPane = robot.lookup(".dialog-pane").queryAs(DialogPane.class);
+        assertNotNull(dialogPane, "Должен появиться диалог подтверждения выхода");
+        assertEquals("Вы действительно хотите выйти из приложения?", dialogPane.getHeaderText());
+
+        // Нажимаем кнопку отмены (ButtonType.CANCEL)
+        robot.clickOn(dialogPane.lookupButton(ButtonType.CANCEL));
+
+        // Убеждаемся, что диалог закрылся, а главное окно осталось открытым
+        assertTrue(robot.lookup(".dialog-pane").tryQuery().isEmpty());
+        assertTrue(stage.isShowing(), "Главное окно должно остаться открытым после отмены выхода");
+    }
+
     private MenuItem findMenuItem(FxRobot robot, String fxId) {
         MenuBar menuBar = robot.lookup(".menu-bar").queryAs(MenuBar.class);
         for (Menu menu : menuBar.getMenus()) {
@@ -86,6 +112,7 @@ class EntryPointTest {
                 }
             }
         }
+
         throw new AssertionError("Пункт меню с id '" + fxId + "' не найден");
     }
 }

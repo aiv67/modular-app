@@ -3,16 +3,21 @@ package aiv.experiment.modular.application.app.module;
 import aiv.experiment.modular.application.app.module.controller.MainController;
 import aiv.experiment.modular.application.logging.module.AppLogger;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.stage.Stage;
+import javafx.stage.WindowEvent;
 import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.ResourceBundle;
 
 /**
@@ -31,6 +36,7 @@ public class EntryPoint extends Application {
         log.info("Запуск модульного приложения ModularApp...");
 
         loadView(stage, Locale.of("ru"));
+        stage.setOnCloseRequest(event -> handleCloseRequest(stage, event));
         stage.show();
     }
 
@@ -63,6 +69,25 @@ public class EntryPoint extends Application {
             stage.setScene(new Scene(root));
         } else {
             stage.getScene().setRoot(root);
+        }
+    }
+
+    private void handleCloseRequest(Stage stage, WindowEvent event) {
+        ResourceBundle bundle = ResourceBundle.getBundle(BUNDLE_BASE_NAME, Locale.getDefault());
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.initOwner(stage);
+        alert.setTitle(bundle.getString("dialog.exit.title"));
+        alert.setHeaderText(bundle.getString("dialog.exit.header"));
+        alert.setContentText(bundle.getString("dialog.exit.content"));
+
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            log.info("Завершение работы приложения...");
+            Platform.exit();
+        } else {
+            // Отменяем закрытие окна, если пользователь передумал
+            event.consume();
         }
     }
 }
