@@ -1,0 +1,32 @@
+[versions]
+#noinspection UnusedVersionCatalogEntry
+java = "25"
+javafx-plugin = "0.1.0"
+javafx-sdk = "25.0.2"
+lombok = "1.18.48"
+junit = "6.0.0"
+
+
+[libraries]
+
+[libraries.lombok]
+group = "org.projectlombok"
+name = "lombok"
+version.ref = "lombok"
+
+[libraries.junit-bom]
+module = "org.junit:junit-bom"
+version.ref = "junit"
+
+[libraries.junit-jupiter]
+module = "org.junit.jupiter:junit-jupiter"
+
+[libraries.junit-platform-launcher]
+module = "org.junit.platform:junit-platform-launcher"
+
+
+[plugins]
+
+[plugins.javafx]
+id = "org.openjfx.javafxplugin"
+version.ref = "javafx-plugin"

@@ -1,0 +1,9 @@
+# Игнорировать всё в папке .idea
+/*
+
+# Не игнорировать .gitignore
+!.gitignore
+
+# Не игнорировать папку dictionaries и её содержимое
+!/dictionaries/
+!/dictionaries/*
