@@ -7,6 +7,8 @@ javafx-sdk = "25.0.2"
 
 # Main dependencies
 lombok = "1.18.48"
+slf4j = "2.0.20"
+logback = "1.6.10"
 
 # Testing
 junit = "6.0.0"
@@ -20,6 +22,14 @@ monocle = "21.0.2"
 [libraries.lombok]
 module = "org.projectlombok:lombok"
 version.ref = "lombok"
+
+[libraries.slf4j-api]
+module = "org.slf4j:slf4j-api"
+version.ref = "slf4j"
+
+[libraries.logback-classic]
+module = "ch.qos.logback:logback-classic"
+version.ref = "logback"
 
 # Testing
 [libraries.junit-bom]

@@ -8,6 +8,15 @@ plugins {
 
 val appModule = "aiv.experiment.modular.application.app.module"
 
+interface InjectedFsOps {
+    @get:Inject
+    val fs: FileSystemOperations
+}
+
+val fsOps: InjectedFsOps = objects.newInstance()
+val logbackConfigFile: RegularFile = project(":logging").layout.projectDirectory.file("src/main/resources/logback.xml")
+val devLogsDir: Directory = rootProject.layout.projectDirectory.dir("logs")
+
 javafx {
     version = libs.versions.javafx.sdk.get()
     modules = listOf("javafx.controls", "javafx.fxml")
@@ -16,6 +25,11 @@ javafx {
 application {
     mainModule.set(appModule)
     mainClass.set("$appModule.EntryPoint")
+}
+
+tasks.named<JavaExec>("run") {
+    systemProperty("logback.configurationFile", logbackConfigFile.asFile.absolutePath)
+    systemProperty("app.logs.dir", devLogsDir.asFile.absolutePath)
 }
 
 // --- Зависимости ---
@@ -40,6 +54,9 @@ dependencies {
 tasks.test {
     useJUnitPlatform()
 
+    systemProperty("logback.configurationFile", logbackConfigFile.asFile.absolutePath)
+    systemProperty("app.logs.dir", devLogsDir.asFile.absolutePath)
+
     // Включаем невидимый (headless) режим для TestFX
     systemProperty("java.awt.headless", "true")
     systemProperty("testfx.robot", "glass")
@@ -59,8 +76,8 @@ tasks.test {
 
 // --- Задачи сборки и упаковки релиза ---
 
-tasks.jar {
-    exclude("logback.xml")
+tasks.named<Delete>("clean") {
+    delete(devLogsDir)
 }
 
 val prepareModules = tasks.register<Copy>("prepareModules") {
@@ -72,7 +89,7 @@ val prepareModules = tasks.register<Copy>("prepareModules") {
     val modulesDir = layout.buildDirectory.dir("modules")
 
     doFirst {
-        project.delete(modulesDir)
+        fsOps.fs.delete { delete(modulesDir) }
     }
 
     from(tasks.jar.flatMap { it.archiveFile })
@@ -80,11 +97,21 @@ val prepareModules = tasks.register<Copy>("prepareModules") {
     into(modulesDir)
 }
 
-val packageExe = tasks.register<Exec>("packageExe") {
+val copyConfig: TaskProvider<Copy> = tasks.register<Copy>("copyConfig") {
+    group = "distribution"
+    description = "Копирует файл конфигурации logback.xml в директорию собранного приложения."
+
+    mustRunAfter("packageExe")
+
+    from(logbackConfigFile)
+    into(layout.buildDirectory.dir("dist/ModularApp/config"))
+}
+
+val packageExe: TaskProvider<Exec> = tasks.register<Exec>("packageExe") {
     group = "distribution"
     description = "Упаковывает модульное приложение в образ исполняемого файла с помощью jpackage."
-
     dependsOn(prepareModules)
+    finalizedBy(copyConfig)
 
     val modulesDir = layout.buildDirectory.dir("modules")
     val outputDir = layout.buildDirectory.dir("dist")
@@ -94,10 +121,7 @@ val packageExe = tasks.register<Exec>("packageExe") {
     val mainClassName = application.mainClass
 
     doFirst {
-        project.delete(outputDir)
-    }
-
-    doFirst {
+        fsOps.fs.delete { delete(outputDir) }
         commandLine(
             jpackagePath.get(),
             "--type", "app-image",
@@ -105,24 +129,15 @@ val packageExe = tasks.register<Exec>("packageExe") {
             "--module-path", modulesDir.get().asFile.absolutePath,
             "--module", "${mainModuleName.get()}/${mainClassName.get()}",
             "--dest", outputDir.get().asFile.absolutePath,
-            "--java-options", $$"-Dlogback.configurationFile=$APPDIR/../config/logback.xml"
+            "--java-options", $$"-Dlogback.configurationFile=$APPDIR/../config/logback.xml",
+            "--java-options", $$"-Dapp.logs.dir=$APPDIR/../logs"
         )
     }
-}
-
-val copyConfig = tasks.register<Copy>("copyConfig") {
-    group = "distribution"
-    description = "Копирует файл конфигурации logback.xml в директорию собранного приложения."
-
-    dependsOn(packageExe)
-
-    from("src/main/resources/logback.xml")
-    into(layout.buildDirectory.dir("dist/ModularApp/config"))
 }
 
 val buildRelease = tasks.register("buildRelease") {
     group = "distribution"
     description = "Выполняет полную сборку релиза приложения с конфигурацией."
 
-    dependsOn(copyConfig)
+    dependsOn(packageExe)
 }

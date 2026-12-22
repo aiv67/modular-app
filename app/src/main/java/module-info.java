@@ -3,8 +3,9 @@ module aiv.experiment.modular.application.app.module {
     requires javafx.fxml;
 
     // Если используете внутренние модули проекта:
-    // requires com.example.utils;
-    // requires com.example.logging;
+    // requires aiv.experiment.modular.application.utils.module;
+    requires aiv.experiment.modular.application.logging.module;
+    requires static lombok;
 
     // Разрешаем JavaFX запускать app и загружать FXML-контроллеры
     exports aiv.experiment.modular.application.app.module to javafx.graphics;

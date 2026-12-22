@@ -5,6 +5,7 @@ import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.util.Locale;
@@ -16,6 +17,7 @@ import java.util.ResourceBundle;
  * @author Igor
  * @since 22.12.2026
  */
+@Slf4j
 public class MainController {
     private final Stage stage;
 
@@ -63,11 +65,13 @@ public class MainController {
 
     @FXML
     private void onSwitchToRussian() throws IOException {
+        log.info("Переключение языка на русский");
         EntryPoint.loadView(stage, Locale.of("ru"));
     }
 
     @FXML
     private void onSwitchToEnglish() throws IOException {
+        log.info("Переключение языка на английский");
         EntryPoint.loadView(stage, Locale.of("en"));
     }
 
@@ -82,6 +86,7 @@ public class MainController {
 
     @FXML
     private void onExit() {
+        log.info("Приложение ModularApp завершает работу");
         Platform.exit();
     }
 }

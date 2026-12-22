@@ -5,6 +5,10 @@ build/
 !**/src/test/**/build/
 .kotlin
 
+# Локальные логи при разработке
+logs/
+*.log
+
 ### IntelliJ IDEA ###
 *.iws
 *.iml

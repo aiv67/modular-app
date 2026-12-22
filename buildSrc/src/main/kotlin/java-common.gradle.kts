@@ -23,8 +23,8 @@ dependencies {
     testAnnotationProcessor(lombok)
 }
 
-//if (name != "logging" && name != "utils") {
-//    dependencies {
-//        implementation(project(":utils"))
-//    }
-//}
+if (name != "logging") {
+    dependencies {
+        implementation(project(":logging"))
+    }
+}

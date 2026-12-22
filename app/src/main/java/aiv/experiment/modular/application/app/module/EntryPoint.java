@@ -1,11 +1,13 @@
 package aiv.experiment.modular.application.app.module;
 
 import aiv.experiment.modular.application.app.module.controller.MainController;
+import aiv.experiment.modular.application.logging.module.AppLogger;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import lombok.extern.slf4j.Slf4j;
 
 import java.io.IOException;
 import java.net.URL;
@@ -19,11 +21,15 @@ import java.util.ResourceBundle;
  * @author Igor
  * @since 22.12.2026
  */
+@Slf4j
 public class EntryPoint extends Application {
     private static final String BUNDLE_BASE_NAME = "aiv.experiment.modular.application.app.module.strings.messages";
 
     @Override
     public void start(Stage stage) throws IOException {
+        AppLogger.setupUncaughtExceptionHandler();
+        log.info("Запуск модульного приложения ModularApp...");
+
         loadView(stage, Locale.of("ru"));
         stage.show();
     }
