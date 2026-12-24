@@ -40,4 +40,7 @@ if (name != "logging" && name != "utils") {
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("logback.configurationFile", testLogbackConfig.asFile.absolutePath)
+    jvmArgs(
+        "--enable-native-access=ALL-UNNAMED"
+    )
 }

@@ -25,6 +25,10 @@ javafx {
 application {
     mainModule.set(appModule)
     mainClass.set("$appModule.EntryPoint")
+
+    applicationDefaultJvmArgs = listOf(
+        "--enable-native-access=javafx.graphics"
+    )
 }
 
 tasks.named<JavaExec>("run") {
@@ -57,7 +61,7 @@ tasks.test {
     systemProperty("prism.text", "t2k")
 
     jvmArgs(
-        "--enable-native-access=ALL-UNNAMED"
+        "--enable-native-access=javafx.graphics"
     )
 }
 
