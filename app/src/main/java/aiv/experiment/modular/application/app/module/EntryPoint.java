@@ -2,6 +2,7 @@ package aiv.experiment.modular.application.app.module;
 
 import aiv.experiment.modular.application.app.module.controller.MainController;
 import aiv.experiment.modular.application.logging.module.AppLogger;
+import aiv.experiment.modular.application.utils.module.AppExitManager;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -75,19 +76,29 @@ public class EntryPoint extends Application {
     private void handleCloseRequest(Stage stage, WindowEvent event) {
         ResourceBundle bundle = ResourceBundle.getBundle(BUNDLE_BASE_NAME, Locale.getDefault());
 
+        Alert alert = createExitConfirmationAlert(stage, bundle);
+
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            log.info("Завершение работы приложения...");
+            AppExitManager.notifyExit();
+            exitApplication();
+        } else {
+            // Отменяем закрытие окна, если пользователь передумал
+            event.consume();
+        }
+    }
+
+    void exitApplication() {
+        Platform.exit();
+    }
+
+    private Alert createExitConfirmationAlert(Stage stage, ResourceBundle bundle) {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
         alert.initOwner(stage);
         alert.setTitle(bundle.getString("dialog.exit.title"));
         alert.setHeaderText(bundle.getString("dialog.exit.header"));
         alert.setContentText(bundle.getString("dialog.exit.content"));
-
-        Optional<ButtonType> result = alert.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
-            log.info("Завершение работы приложения...");
-            Platform.exit();
-        } else {
-            // Отменяем закрытие окна, если пользователь передумал
-            event.consume();
-        }
+        return alert;
     }
 }

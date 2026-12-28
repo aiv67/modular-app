@@ -23,6 +23,13 @@ dependencies {
     annotationProcessor(lombok)
     testCompileOnly(lombok)
     testAnnotationProcessor(lombok)
+
+    // Общие тестовые зависимости для всех модулей
+    testImplementation(platform(libs.findLibrary("junit-bom").get()))
+    testImplementation(libs.findLibrary("junit-jupiter").get())
+    testImplementation(libs.findLibrary("mockito-core").get())
+    testImplementation(libs.findLibrary("mockito-junit-jupiter").get())
+    testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
 }
 
 if (name != "logging") {
@@ -41,6 +48,7 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     systemProperty("logback.configurationFile", testLogbackConfig.asFile.absolutePath)
     jvmArgs(
-        "--enable-native-access=ALL-UNNAMED"
+        "--enable-native-access=ALL-UNNAMED",
+        "-XX:+EnableDynamicAgentLoading"
     )
 }

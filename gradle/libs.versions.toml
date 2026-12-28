@@ -12,6 +12,7 @@ logback = "1.6.10"
 
 # Testing
 junit = "6.0.0"
+mockito = "5.25.0"
 testfx = "4.0.18"
 hamcrest = "3.0"
 monocle = "21.0.2"
@@ -41,6 +42,14 @@ module = "org.junit.jupiter:junit-jupiter"
 
 [libraries.junit-platform-launcher]
 module = "org.junit.platform:junit-platform-launcher"
+
+[libraries.mockito-core]
+module = "org.mockito:mockito-core"
+version.ref = "mockito"
+
+[libraries.mockito-junit-jupiter]
+module = "org.mockito:mockito-junit-jupiter"
+version.ref = "mockito"
 
 [libraries.testfx-core]
 module = "org.testfx:testfx-core"
