@@ -1,6 +1,7 @@
 package aiv.experiment.modular.application.app.module.controller;
 
 import aiv.experiment.modular.application.app.module.EntryPoint;
+import aiv.experiment.modular.application.utils.module.AppExitManager;
 import aiv.experiment.modular.application.utils.module.DateUtils;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
@@ -72,6 +73,8 @@ public class MainController {
         }
         statusLabel.setText(resources.getString("status.ready"));
         startClock();
+
+        AppExitManager.registerExitListener(getClass(), this::stopClock);
     }
 
     private void startClock() {
@@ -90,8 +93,17 @@ public class MainController {
         }
     }
 
+    // Для проверки состояния таймера в тестах
+    boolean isClockRunning() {
+        return clockTimeline != null && clockTimeline.getStatus() == Animation.Status.RUNNING;
+    }
+
     @FXML
     private void onSwitchToRussian() throws IOException {
+        if ("ru".equals(resources.getLocale().getLanguage())) {
+            return;
+        }
+
         log.info("Переключение языка на русский");
         stopClock();
         EntryPoint.loadView(stage, Locale.of("ru"));
@@ -99,6 +111,10 @@ public class MainController {
 
     @FXML
     private void onSwitchToEnglish() throws IOException {
+        if ("en".equals(resources.getLocale().getLanguage())) {
+            return;
+        }
+
         log.info("Переключение языка на английский");
         stopClock();
         EntryPoint.loadView(stage, Locale.of("en"));

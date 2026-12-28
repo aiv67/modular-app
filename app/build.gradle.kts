@@ -39,15 +39,13 @@ tasks.named<JavaExec>("run") {
 // --- Зависимости ---
 
 dependencies {
-    // Тестовые зависимости
-    testImplementation(platform(libs.junit.bom))
-    testImplementation(libs.junit.jupiter)
+    // UI-тестовые зависимости (JUnit и Mockito уже подключены в java-common)
     testImplementation(libs.testfx.core)
     testImplementation(libs.testfx.junit5)
     testImplementation(libs.hamcrest)
     testImplementation(libs.monocle)
 
-    testRuntimeOnly(libs.junit.platform.launcher)
+//    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 // --- Задачи тестирования ---
@@ -61,7 +59,11 @@ tasks.test {
     systemProperty("prism.text", "t2k")
 
     jvmArgs(
-        "--enable-native-access=javafx.graphics"
+        "--enable-native-access=javafx.graphics",
+        "--add-exports", "javafx.graphics/com.sun.javafx.application=ALL-UNNAMED",
+        "--add-opens", "javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
+        "--add-opens", "$appModule/$appModule=ALL-UNNAMED",
+        "--add-opens", "$appModule/$appModule.controller=ALL-UNNAMED"
     )
 }
 

@@ -2,6 +2,7 @@ package aiv.experiment.modular.application.app.module;
 
 import aiv.experiment.modular.application.app.module.controller.MainController;
 import aiv.experiment.modular.application.logging.module.AppLogger;
+import aiv.experiment.modular.application.utils.module.AppExitManager;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
@@ -84,6 +85,7 @@ public class EntryPoint extends Application {
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
             log.info("Завершение работы приложения...");
+            AppExitManager.notifyExit();
             Platform.exit();
         } else {
             // Отменяем закрытие окна, если пользователь передумал
