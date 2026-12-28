@@ -76,11 +76,7 @@ public class EntryPoint extends Application {
     private void handleCloseRequest(Stage stage, WindowEvent event) {
         ResourceBundle bundle = ResourceBundle.getBundle(BUNDLE_BASE_NAME, Locale.getDefault());
 
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.initOwner(stage);
-        alert.setTitle(bundle.getString("dialog.exit.title"));
-        alert.setHeaderText(bundle.getString("dialog.exit.header"));
-        alert.setContentText(bundle.getString("dialog.exit.content"));
+        Alert alert = createExitConfirmationAlert(stage, bundle);
 
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
@@ -91,5 +87,18 @@ public class EntryPoint extends Application {
             // Отменяем закрытие окна, если пользователь передумал
             event.consume();
         }
+    }
+
+    void exitApplication() {
+        Platform.exit();
+    }
+
+    private Alert createExitConfirmationAlert(Stage stage, ResourceBundle bundle) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.initOwner(stage);
+        alert.setTitle(bundle.getString("dialog.exit.title"));
+        alert.setHeaderText(bundle.getString("dialog.exit.header"));
+        alert.setContentText(bundle.getString("dialog.exit.content"));
+        return alert;
     }
 }

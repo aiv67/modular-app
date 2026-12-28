@@ -89,6 +89,7 @@ public class MainController {
 
     private void stopClock() {
         if (clockTimeline != null) {
+            log.info("Останавливается таймер отображения времени {}...", clockTimeline);
             clockTimeline.stop();
         }
     }

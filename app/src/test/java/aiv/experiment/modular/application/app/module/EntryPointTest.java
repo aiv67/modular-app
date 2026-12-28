@@ -1,6 +1,8 @@
 package aiv.experiment.modular.application.app.module;
 
+import aiv.experiment.modular.application.utils.module.AppExitManager;
 import javafx.application.Platform;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.AfterEach;
@@ -15,13 +17,14 @@ import java.io.IOException;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.testfx.api.FxAssert.verifyThat;
 import static org.testfx.matcher.control.LabeledMatchers.hasText;
 
 /**
- * UI-тест окна и переключения языков
+ * UI-тест окна, переключения языков и жизненного цикла приложения.
  *
  * @author Igor
  * @since 22.12.2026
@@ -30,11 +33,21 @@ import static org.testfx.matcher.control.LabeledMatchers.hasText;
 class EntryPointTest {
 
     private Stage stage;
+    private final AtomicBoolean platformExitCalled = new AtomicBoolean(false);
 
     @Start
     void start(Stage stage) throws IOException {
         this.stage = stage;
-        new EntryPoint().start(stage);
+        platformExitCalled.set(false);
+
+        EntryPoint entryPoint = new EntryPoint() {
+            @Override
+            void exitApplication() {
+                // Перехватываем Platform.exit(), чтобы не останавливать JavaFX-поток для остальных тестов
+                platformExitCalled.set(true);
+            }
+        };
+        entryPoint.start(stage);
     }
 
     @AfterEach
@@ -42,6 +55,7 @@ class EntryPointTest {
         if (stage != null) {
             stage.setOnCloseRequest(null);
         }
+        AppExitManager.notifyExit();
     }
 
     @Test
@@ -68,27 +82,40 @@ class EntryPointTest {
     }
 
     @Test
-    void shouldSwitchLanguageToEnglishAndBack(FxRobot robot) {
-        // 1. Находим пункт меню #enLangItem и имитируем его выбор пользователем
-        robot.interact(() -> findMenuItem(robot, "enLangItem").fire());
+    void shouldSwitchLanguageAndIgnoreRepeatedClick(FxRobot robot) {
+        Parent initialRoot = stage.getScene().getRoot();
 
-        // Проверяем, что интерфейс переключился на английский
+        // 1. Повторное нажатие на уже активный русский язык не должно перезагружать сцену
+        robot.interact(() -> findMenuItem(robot, "ruLangItem").fire());
+        assertSame(initialRoot, stage.getScene().getRoot(), "Сцена не должна перезагружаться при повторном клике");
+
+        // 2. Переключаемся на английский
+        robot.interact(() -> findMenuItem(robot, "enLangItem").fire());
+        Parent englishRoot = stage.getScene().getRoot();
+        assertNotSame(initialRoot, englishRoot, "При смене языка интерфейс должен перезагрузиться");
         verifyThat(".placeholder-label", hasText("Workspace"));
         verifyThat("#statusLabel", hasText("Ready"));
 
-        // 2. Находим пункт меню #ruLangItem и переключаем обратно на русский
-        robot.interact(() -> findMenuItem(robot, "ruLangItem").fire());
+        // 3. Повторное нажатие на уже активный английский язык не должно перезагружать сцену
+        robot.interact(() -> findMenuItem(robot, "enLangItem").fire());
+        assertSame(englishRoot, stage.getScene().getRoot(), "Сцена не должна перезагружаться при повторном клике на английский");
 
+        // 4. Переключаем обратно на русский
+        robot.interact(() -> findMenuItem(robot, "ruLangItem").fire());
         verifyThat(".placeholder-label", hasText("Рабочая область"));
         verifyThat("#statusLabel", hasText("Готово"));
     }
 
     @Test
     void shouldShowExitConfirmationAndCancelClosing(FxRobot robot) {
+        AtomicBoolean exitNotified = new AtomicBoolean(false);
+        AppExitManager.registerExitListener("testCancelListener", () -> exitNotified.set(true));
+
+        Label dateLabel = robot.lookup("#dateLabel").queryAs(Label.class);
+        String timeBeforeDialog = dateLabel.getText();
+
         // Запускаем открытие диалога асинхронно, не блокируя поток теста
         Platform.runLater(() -> findMenuItem(robot, "exitItem").fire());
-
-        // Ждём появления диалогового окна
         WaitForAsyncUtils.waitForFxEvents();
 
         DialogPane dialogPane = robot.lookup(".dialog-pane").queryAs(DialogPane.class);
@@ -98,9 +125,45 @@ class EntryPointTest {
         // Нажимаем кнопку отмены (ButtonType.CANCEL)
         robot.clickOn(dialogPane.lookupButton(ButtonType.CANCEL));
 
-        // Убеждаемся, что диалог закрылся, а главное окно осталось открытым
+        // Убеждаемся, что диалог закрылся, главное окно осталось открытым, а слушатели не сработали
         assertTrue(robot.lookup(".dialog-pane").tryQuery().isEmpty());
         assertTrue(stage.isShowing(), "Главное окно должно остаться открытым после отмены выхода");
+        assertFalse(exitNotified.get(), "Слушатели выхода не должны вызываться при отмене");
+        assertFalse(platformExitCalled.get(), "Выход из приложения не должен выполняться при отмене");
+
+        // Проверяем, что часы продолжают идти
+        WaitForAsyncUtils.sleep(1100, TimeUnit.MILLISECONDS);
+        assertNotEquals(timeBeforeDialog, dateLabel.getText(), "Часы должны продолжать идти после отмены выхода");
+    }
+
+    @Test
+    void shouldNotifyListenersAndStopClockWhenExitConfirmed(FxRobot robot) {
+        AtomicBoolean customListenerNotified = new AtomicBoolean(false);
+        AppExitManager.registerExitListener("testConfirmListener", () -> customListenerNotified.set(true));
+
+        // Получаем ссылку на метку времени ДО закрытия окна
+        Label dateLabel = robot.lookup("#dateLabel").queryAs(Label.class);
+
+        // Запускаем открытие диалога асинхронно
+        Platform.runLater(() -> findMenuItem(robot, "exitItem").fire());
+        WaitForAsyncUtils.waitForFxEvents();
+
+        DialogPane dialogPane = robot.lookup(".dialog-pane").queryAs(DialogPane.class);
+        assertNotNull(dialogPane, "Должен появиться диалог подтверждения выхода");
+
+        // Нажимаем кнопку подтверждения (ButtonType.OK)
+        robot.clickOn(dialogPane.lookupButton(ButtonType.OK));
+        WaitForAsyncUtils.waitForFxEvents();
+
+        // Проверяем, что сработали слушатели выхода, окно закрылось и вызвалось завершение приложения
+        assertTrue(customListenerNotified.get(), "При нажатии OK должны оповещаться слушатели AppExitManager");
+        assertTrue(platformExitCalled.get(), "При нажатии OK должен вызываться exitApplication()");
+        assertFalse(stage.isShowing(), "После подтверждения выхода главное окно должно закрыться");
+
+        // Убеждаемся, что часы остановились (текст метки больше не меняется)
+        String stoppedTime = dateLabel.getText();
+        WaitForAsyncUtils.sleep(1100, TimeUnit.MILLISECONDS);
+        assertEquals(stoppedTime, dateLabel.getText(), "После подтверждения выхода часы должны остановиться");
     }
 
     private MenuItem findMenuItem(FxRobot robot, String fxId) {
