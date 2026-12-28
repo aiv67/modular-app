@@ -57,6 +57,14 @@ tasks.test {
     systemProperty("testfx.headless", "true")
     systemProperty("prism.order", "sw")
     systemProperty("prism.text", "t2k")
+
+    jvmArgs(
+        "--enable-native-access=javafx.graphics",
+        "--add-exports", "javafx.graphics/com.sun.javafx.application=ALL-UNNAMED",
+        "--add-opens", "javafx.graphics/com.sun.glass.ui=ALL-UNNAMED",
+        "--add-opens", "$appModule/$appModule=ALL-UNNAMED",
+        "--add-opens", "$appModule/$appModule.controller=ALL-UNNAMED"
+    )
 }
 
 // --- Задачи сборки и упаковки релиза ---

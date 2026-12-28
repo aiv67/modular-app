@@ -51,4 +51,9 @@ tasks.withType<Test>().configureEach {
         "--enable-native-access=ALL-UNNAMED",
         "-XX:+EnableDynamicAgentLoading"
     )
+    if (name != "logging") {
+        jvmArgs(
+            "--add-opens", "aiv.experiment.modular.application.utils.module/aiv.experiment.modular.application.utils.module=ALL-UNNAMED"
+        )
+    }
 }

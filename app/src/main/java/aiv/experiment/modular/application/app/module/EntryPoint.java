@@ -82,7 +82,7 @@ public class EntryPoint extends Application {
         if (result.isPresent() && result.get() == ButtonType.OK) {
             log.info("Завершение работы приложения...");
             AppExitManager.notifyExit();
-            exitApplication();
+            Platform.exit();
         } else {
             // Отменяем закрытие окна, если пользователь передумал
             event.consume();
